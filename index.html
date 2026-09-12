@@ -11,6 +11,9 @@
 <link rel="icon" type="image/png" href="Logo Financeiro Verde em Fundo Preto.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="Logo Financeiro Verde em Fundo Preto.png">
+<script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
 <style>
 :root{--bg:#050a07;--card:#0a1a0f;--text:#e8f5e9;--muted:#7cb892;--line:#1a3a25;--primary:#22c55e;--green:#22c55e;--red:#ef4444;--orange:#f59e0b;--blue:#3b82f6;--purple:#a855f7;--pink:#ec4899;--shadow:0 12px 40px #00000088;--primary-glow:0 0 20px #22c55e44;--card-hover:#0e2215}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
@@ -101,11 +104,51 @@ h1{font-size:30px;margin:5px 0;color:var(--text)}h1 span{color:var(--primary)}.s
 
 @media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.dash-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.app{padding:16px 12px 90px}.cards{grid-template-columns:1fr 1fr}.card{padding:14px}.value{font-size:21px}h1{font-size:25px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.top{margin-bottom:15px}.panel{padding:16px}.tx{padding:11px}.chartname{width:85px}.chart-panel{padding:14px}.date-filters{flex-direction:column;align-items:stretch;gap:10px}.date-filters label{display:flex;flex-direction:column;gap:4px}.date-filters input{width:100%;min-width:0}.date-filters button{width:100%}.budget-row{flex-wrap:wrap}.tx-swipe-actions button{padding:0 14px;font-size:12px}}
+
+.auth-overlay{display:flex;position:fixed;inset:0;background:var(--bg);z-index:200;align-items:center;justify-content:center;padding:16px}
+.auth-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:32px 28px;width:100%;max-width:400px;box-shadow:var(--shadow)}
+.auth-card h2{text-align:center;color:var(--primary);margin:0 0 6px;font-size:24px}
+.auth-card .auth-sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:22px}
+.auth-card label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+.auth-card input[type="email"],.auth-card input[type="password"]{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font-size:15px;margin-bottom:14px;transition:border .2s}
+.auth-card input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px #22c55e22}
+.auth-card .auth-error{color:var(--red);font-size:12px;text-align:center;margin-bottom:10px;min-height:18px}
+.auth-card .auth-btn{width:100%;padding:13px;border:0;border-radius:12px;background:var(--primary);color:#050a07;font-weight:700;font-size:15px;cursor:pointer;transition:all .2s;margin-bottom:10px}
+.auth-card .auth-btn:hover{background:#16a34a}
+.auth-card .auth-btn:active{transform:scale(.97)}
+.auth-card .auth-toggle{background:transparent;border:0;color:var(--muted);font-size:13px;cursor:pointer;text-align:center;display:block;width:100%}
+.auth-card .auth-toggle:hover{color:var(--primary)}
+.auth-card .auth-divider{text-align:center;color:var(--muted);font-size:12px;margin:12px 0;position:relative}
+.auth-card .auth-divider::before,.auth-card .auth-divider::after{content:'';position:absolute;top:50%;width:calc(50% - 20px);height:1px;background:var(--line)}
+.auth-card .auth-divider::before{left:0}.auth-card .auth-divider::after{right:0}
+.auth-card .auth-google-btn{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-weight:700;font-size:14px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.auth-card .auth-google-btn:hover{border-color:var(--primary);background:var(--card-hover)}
+.user-bar{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.user-bar .user-email{flex:1;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-bar .user-avatar{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#050a07;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+.user-bar .logout-btn{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;flex-shrink:0}
+.user-bar .logout-btn:hover{color:var(--red);border-color:var(--red)}
+.auth-hidden{display:none!important}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="auth-overlay" id="authOverlay">
+ <div class="auth-card">
+  <h2>Meu <span style="color:var(--primary)">Financeiro</span></h2>
+  <p class="auth-sub" id="authSubTitle">Entre na sua conta</p>
+  <div id="authNameWrap" style="display:none"><label>Nome<input type="text" id="authName" placeholder="Seu nome" autocomplete="name"></label></div>
+  <label>Email<input type="email" id="authEmail" placeholder="seu@email.com" autocomplete="email"></label>
+  <label>Senha<input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password"></label>
+  <div class="auth-error" id="authError"></div>
+  <button class="auth-btn" id="authSubmitBtn" onclick="handleAuthSubmit()">Entrar</button>
+  <button class="auth-toggle" id="authToggleBtn" onclick="toggleAuthMode()">Não tem conta? <b>Criar conta</b></button>
+  <div class="auth-divider">ou</div>
+  <button class="auth-google-btn" onclick="handleGoogleLogin()"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg> Entrar com Google</button>
+ </div>
+</div>
+<div class="app auth-hidden" id="appRoot">
   <div class="top"><div class="brand">Meu <span>Financeiro</span></div><button class="theme" id="themeBtn" onclick="toggleTheme()" aria-label="Alternar tema">☾ Tema</button></div>
+  <div class="user-bar" id="userBar"><div class="user-avatar" id="userAvatar"></div><div class="user-email" id="userEmail"></div><button class="logout-btn" onclick="handleLogout()">Sair</button></div>
   <h1>Controle seus <span>gastos</span>.</h1><p class="sub">Simples, moderno.</p>
 
   <section class="cards reveal" role="region" aria-label="Resumo financeiro">
@@ -220,6 +263,144 @@ h1{font-size:30px;margin:5px 0;color:var(--text)}h1 span{color:var(--primary)}.s
 <nav class="nav" id="mainNav" role="navigation" aria-label="Navegação principal"><button class="active" onclick="scrollToId('new')" aria-label="Novo lançamento">＋<br>Novo</button><button onclick="scrollToId('hist')" aria-label="Histórico">☷<br>Histórico</button><button onclick="scrollToId('dash-line')" aria-label="Gráficos">◔<br>Gráficos</button></nav>
 
 <script>
+/* ===== FIREBASE ===== */
+const firebaseConfig={apiKey:"AIzaSyDHEdg2FxWRL634u8_IUiePCQpTifrd03A",authDomain:"meu-financeiro-5c4f4.firebaseapp.com",projectId:"meu-financeiro-5c4f4",storageBucket:"meu-financeiro-5c4f4.firebasestorage.app",messagingSenderId:"1075611471822",appId:"1:1075611471822:web:5e7a287ac808d5de59e59f"};
+firebase.initializeApp(firebaseConfig);
+const fbAuth=firebase.auth();
+const fbDB=firebase.firestore();
+fbDB.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+
+let authMode='login', currentUser=null, loadingData=false;
+
+const authOverlay=document.getElementById('authOverlay');
+const appRoot=document.getElementById('appRoot');
+const authNameWrap=document.getElementById('authNameWrap');
+const authNameEl=document.getElementById('authName');
+const authEmailEl=document.getElementById('authEmail');
+const authPasswordEl=document.getElementById('authPassword');
+const authErrorEl=document.getElementById('authError');
+const authSubmitBtn=document.getElementById('authSubmitBtn');
+const authToggleBtn=document.getElementById('authToggleBtn');
+const authSubTitle=document.getElementById('authSubTitle');
+const userBarEl=document.getElementById('userBar');
+const userAvatarEl=document.getElementById('userAvatar');
+const userEmailEl=document.getElementById('userEmail');
+
+function toggleAuthMode(){
+ authMode=authMode==='login'?'register':'login';
+ authErrorEl.textContent='';
+ if(authMode==='register'){authSubTitle.textContent='Crie sua conta';authNameWrap.style.display='block';authSubmitBtn.textContent='Criar conta';authToggleBtn.innerHTML='Já tem conta? <b>Entrar</b>'}
+ else{authSubTitle.textContent='Entre na sua conta';authNameWrap.style.display='none';authSubmitBtn.textContent='Entrar';authToggleBtn.innerHTML='Não tem conta? <b>Criar conta</b>'}
+}
+
+function handleAuthSubmit(){
+ const email=authEmailEl.value;
+ const password=authPasswordEl.value;
+ const name=authNameEl.value.trim();
+ authErrorEl.textContent='';
+ if(authMode==='register'){
+  if(!name){authErrorEl.textContent='Informe seu nome';return}
+  if(password.length<6){authErrorEl.textContent='Senha deve ter no mínimo 6 caracteres';return}
+  authSubmitBtn.disabled=true;authSubmitBtn.textContent='Criando...';
+  fbAuth.createUserWithEmailAndPassword(authEmailEl.value,password).then(cred=>{
+   return cred.user.updateProfile({displayName:name}).then(()=>{
+    return fbDB.collection('users').doc(cred.user.uid).set({name,email:authEmailEl.value,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   });
+  }).catch(e=>{authErrorEl.textContent=getAuthError(e.code);authSubmitBtn.disabled=false;authSubmitBtn.textContent='Criar conta'});
+ }else{
+  authSubmitBtn.disabled=true;authSubmitBtn.textContent='Entrando...';
+  fbAuth.signInWithEmailAndPassword(authEmailEl.value,password).catch(e=>{authErrorEl.textContent=getAuthError(e.code);authSubmitBtn.disabled=false;authSubmitBtn.textContent='Entrar'});
+ }
+}
+
+function handleGoogleLogin(){
+ const provider=new firebase.auth.GoogleAuthProvider();
+ fbAuth.signInWithPopup(provider).then(result=>{
+  const u=result.user;
+  return fbDB.collection('users').doc(u.uid).set({name:u.displayName||'',email:u.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+ }).catch(e=>{authErrorEl.textContent=getAuthError(e.code)});
+}
+
+function handleLogout(){fbAuth.signOut()}
+
+function getAuthError(code){
+ const map={'auth/invalid-email':'Email inválido','auth/user-disabled':'Conta desativada','auth/user-not-found':'Usuário não encontrado','auth/wrong-password':'Senha incorreta','auth/email-already-in-use':'Email já em uso','auth/weak-password':'Senha muito fraca','auth/too-many-requests':'Muitas tentativas. Tente depois','auth/popup-closed-by-user':'Janela fechada','auth/network-request-failed':'Sem conexão'};
+ return map[code]||'Erro: '+code;
+}
+
+function showApp(user){
+ currentUser=user;
+ authOverlay.style.display='none';
+ appRoot.classList.remove('auth-hidden');
+ const initial=user.displayName?user.displayName[0].toUpperCase():(user.email||'?')[0].toUpperCase();
+ userAvatarEl.textContent=initial;
+ userEmailEl.textContent=user.email||'';
+ loadUserData();
+}
+
+function hideApp(){
+ currentUser=null;
+ authOverlay.style.display='flex';
+ appRoot.classList.add('auth-hidden');
+}
+
+fbAuth.onAuthStateChanged(user=>{
+ if(user)showApp(user);else hideApp();
+});
+
+/* ===== FIRESTORE CRUD ===== */
+function userTxRef(){return fbDB.collection('users').doc(currentUser.uid).collection('transactions')}
+function userSettingsRef(){return fbDB.collection('users').doc(currentUser.uid).collection('settings').doc('config')}
+
+async function loadUserData(){
+ if(!currentUser||loadingData)return;
+ loadingData=true;
+ try{
+  const snap=await userTxRef().orderBy('date','desc').get();
+  data=[];
+  snap.forEach(doc=>data.push({id:doc.id,...doc.data()}));
+  const cfg=await userSettingsRef().get();
+  if(cfg.exists){
+   const d=cfg.data();
+   if(d.budgets)budgets=d.budgets;
+   if(d.customCategories)customCategories=d.customCategories;
+   if(typeof d.goal==='number')goal=d.goal;
+   if(typeof d.darkMode==='boolean'&&d.darkMode!==(localStorage.getItem('financeiroDark')==='true'))toggleTheme();
+  }
+  processRecurring();
+  renderCategorySelect();
+  dateEl.value=new Date().toISOString().slice(0,10);
+  render();
+ }catch(e){showToast('Erro ao carregar dados',true)}
+ loadingData=false;
+}
+
+async function saveToFirestore(){
+ if(!currentUser)return;
+ const batch=fbDB.batch();
+ data.forEach(tx=>{
+  const ref=userTxRef().doc(tx.id);
+  batch.set(ref,tx);
+ });
+ batch.set(userSettingsRef(),{budgets,customCategories,goal,darkMode:currentDark},{merge:true});
+ try{await batch.commit()}catch(e){showToast('Erro ao salvar',true)}
+}
+
+async function saveSingleTx(tx){
+ if(!currentUser)return;
+ try{await userTxRef().doc(tx.id).set(tx)}catch(e){showToast('Erro ao salvar',true)}
+}
+
+async function deleteSingleTx(id){
+ if(!currentUser)return;
+ try{await userTxRef().doc(id).delete()}catch(e){showToast('Erro ao excluir',true)}
+}
+
+async function saveSettings(){
+ if(!currentUser)return;
+ try{await userSettingsRef().set({budgets,customCategories,goal,darkMode:currentDark},{merge:true})}catch(e){}
+}
+
 /* ===== DOM REFERENCES ===== */
 const monthFilter=document.getElementById('monthFilter');
 const searchInput=document.getElementById('searchInput');
@@ -349,7 +530,7 @@ function toggleTheme(){
 
 /* ===== CORE ===== */
 function setType(t){type=t;expenseBtn.classList.toggle('active',t==='expense');incomeBtn.classList.toggle('active',t==='income');expenseBtn.setAttribute('aria-checked',t==='expense');incomeBtn.setAttribute('aria-checked',t==='income')}
-function save(){localStorage.setItem('financeiroV2',JSON.stringify(data));localStorage.setItem('financeiroGoal',goal);localStorage.setItem('financeiroBudgets',JSON.stringify(budgets));localStorage.setItem('financeiroCustomCategories',JSON.stringify(customCategories))}
+function save(){localStorage.setItem('financeiroV2',JSON.stringify(data));localStorage.setItem('financeiroGoal',goal);localStorage.setItem('financeiroBudgets',JSON.stringify(budgets));localStorage.setItem('financeiroCustomCategories',JSON.stringify(customCategories));saveToFirestore()}
 
 function getFilteredData(){
  const filter=monthFilter.value;
@@ -699,6 +880,7 @@ function removeTx(id){
  const tx=data.find(x=>x.id===id);if(!tx)return;
  const idx=data.indexOf(tx);
  data=data.filter(x=>x.id!==id);save();render();
+ deleteSingleTx(id);
  lastDeleted={tx,index:idx};
  clearTimeout(lastDeletedTimeout);
  lastDeletedTimeout=setTimeout(()=>{lastDeleted=null},5000);
