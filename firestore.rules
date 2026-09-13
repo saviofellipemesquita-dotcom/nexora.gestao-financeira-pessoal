@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId} {
+      allow read, update: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId;
+
+      match /transactions/{txId} {
+        allow read, update, delete: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null && request.auth.uid == userId
+          && request.resource.data.keys().hasAll(['id','type','desc','amount','category','date'])
+          && request.resource.data.id is string
+          && request.resource.data.id.size() > 0
+          && request.resource.data.id.size() <= 40
+          && request.resource.data.type is string
+          && request.resource.data.type in ['income','expense']
+          && request.resource.data.desc is string
+          && request.resource.data.desc.size() > 0
+          && request.resource.data.desc.size() <= 80
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0
+          && request.resource.data.amount <= 10000000
+          && request.resource.data.category is string
+          && request.resource.data.category.size() > 0
+          && request.resource.data.category.size() <= 30
+          && request.resource.data.date is string
+          && request.resource.data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+          && (!request.resource.data.keys().hasAny(['recurring'])
+              || request.resource.data.recurring is bool)
+          && (!request.resource.data.keys().hasAny(['recurringDone'])
+              || request.resource.data.recurringDone is bool)
+          && (!request.resource.data.keys().hasAny(['recurringSource'])
+              || request.resource.data.recurringSource is string);
+      }
+
+      match /settings/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
