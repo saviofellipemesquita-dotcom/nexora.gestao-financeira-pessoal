@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meu-financeiro-v6';
+const CACHE_NAME = 'meu-financeiro-v8';
 const ASSETS = [
   './',
   './manifest.json',
@@ -22,11 +22,17 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;
+
   if (e.request.mode === 'navigate') {
     e.respondWith(
       fetch(e.request).then(resp => {
-        const clone = resp.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
+        if (resp.ok) {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
+        }
         return resp;
       }).catch(() => caches.match(e.request))
     );
