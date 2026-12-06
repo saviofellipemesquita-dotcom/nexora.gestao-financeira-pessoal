@@ -1,50 +1,50 @@
-const CACHE_NAME = 'meu-financeiro-v8';
-const ASSETS = [
+const CACHE_NAME = 'meu-financeiro-shell-v10';
+const SHELL_ASSETS = [
   './',
+  './index.html',
   './manifest.json',
-  './Logo Financeiro Verde em Fundo Preto.png'
+  './favicon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './logo-meu-financeiro-dark.svg',
+  './logo-meu-financeiro-light.svg'
 ];
+const CACHEABLE_PATHS = new Set(SHELL_ASSETS.map(asset => new URL(asset, self.location.href).pathname));
+const APP_SHELL_PATH = new URL('./', self.location.href).pathname;
 
-self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
-  );
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL_ASSETS)));
   self.skipWaiting();
 });
 
-self.addEventListener('activate', e => {
-  e.waitUntil(
+self.addEventListener('activate', event => {
+  event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(keys.filter(key => key.startsWith('meu-financeiro-') && key !== CACHE_NAME).map(key => caches.delete(key)))
     )
   );
   self.clients.claim();
 });
 
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  const url = new URL(e.request.url);
-  if (url.origin !== self.location.origin) return;
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
 
-  if (e.request.mode === 'navigate') {
-    e.respondWith(
-      fetch(e.request).then(resp => {
-        if (resp.ok) {
-          const clone = resp.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
-        }
-        return resp;
-      }).catch(() => caches.match(e.request))
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || url.search || !CACHEABLE_PATHS.has(url.pathname)) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(APP_SHELL_PATH, response.clone()));
+        return response;
+      }).catch(() => caches.match(APP_SHELL_PATH))
     );
-  } else {
-    e.respondWith(
-      caches.match(e.request).then(cached => cached || fetch(e.request).then(resp => {
-        if (resp.ok) {
-          const clone = resp.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
-        }
-        return resp;
-      }))
-    );
+    return;
   }
+
+  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
+    if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+    return response;
+  })));
 });

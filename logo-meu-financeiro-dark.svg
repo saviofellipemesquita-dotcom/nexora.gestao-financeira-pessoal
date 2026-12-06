@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title">
+  <title id="title">Meu Financeiro</title>
+  <rect width="1000" height="1000" rx="96" fill="#17191D"/>
+  <path d="M260 485V320l142 112 128-100v274M445 606V504l94-73 82 45v130" fill="none" stroke="#D9DDE3" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m330 584 146-107 99 28 160-166m-82 3 83-4-9 83" fill="none" stroke="#FF851B" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="500" y="736" text-anchor="middle" fill="#F4F5F7" font-family="Arial, sans-serif" font-size="112" font-weight="700" letter-spacing="8">MEU</text>
+  <text x="500" y="850" text-anchor="middle" fill="#FF851B" font-family="Arial, sans-serif" font-size="86" font-weight="700" letter-spacing="2">FINANCEIRO</text>
+  <text x="500" y="914" text-anchor="middle" fill="#A5ABB4" font-family="Arial, sans-serif" font-size="25" letter-spacing="12">PLANEJE · CONTROLE · CONQUISTE</text>
+</svg>
