@@ -1,7 +1,7 @@
 {
-  "name": "Meu Financeiro",
-  "short_name": "Meu Financeiro",
-  "description": "Controle de gastos pessoais simples, moderno e seguro.",
+  "name": "NEXORA — Gestão Financeira Pessoal",
+  "short_name": "NEXORA",
+  "description": "Gestão financeira pessoal com clareza, organização e controle.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

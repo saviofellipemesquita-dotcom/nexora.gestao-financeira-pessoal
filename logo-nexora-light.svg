@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title">
+  <title id="title">NEXORA — Gestão Financeira Pessoal</title>
+  <rect width="1000" height="1000" rx="96" fill="#F5F1E8"/>
+  <path d="M262 492V317l143 113 125-97v274M446 607V504l94-73 82 45v131" fill="none" stroke="#383D41" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m327 585 149-109 99 29 160-165m-82 2 83-4-9 83" fill="none" stroke="#D9B66F" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="500" y="746" text-anchor="middle" fill="#25292D" font-family="Arial, sans-serif" font-size="113" font-weight="800" letter-spacing="8">NEXORA</text>
+  <text x="500" y="850" text-anchor="middle" fill="#D9B66F" font-family="Arial, sans-serif" font-size="43" font-weight="700" letter-spacing="3">GESTÃO FINANCEIRA PESSOAL</text>
+  <path d="M330 900h340" stroke="#D9DDE3" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meu-financeiro-shell-v10';
+const CACHE_NAME = 'nexora-shell-v1';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -6,8 +6,8 @@ const SHELL_ASSETS = [
   './favicon.svg',
   './icon-192.png',
   './icon-512.png',
-  './logo-meu-financeiro-dark.svg',
-  './logo-meu-financeiro-light.svg'
+  './logo-nexora-dark.svg',
+  './logo-nexora-light.svg'
 ];
 const CACHEABLE_PATHS = new Set(SHELL_ASSETS.map(asset => new URL(asset, self.location.href).pathname));
 const APP_SHELL_PATH = new URL('./', self.location.href).pathname;
@@ -20,7 +20,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(key => key.startsWith('meu-financeiro-') && key !== CACHE_NAME).map(key => caches.delete(key)))
+      Promise.all(keys.filter(key => (key.startsWith('meu-financeiro-') || key.startsWith('nexora-')) && key !== CACHE_NAME).map(key => caches.delete(key)))
     )
   );
   self.clients.claim();
