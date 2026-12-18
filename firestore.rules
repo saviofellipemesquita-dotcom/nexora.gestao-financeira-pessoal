@@ -34,6 +34,58 @@ service cloud.firestore {
               || request.resource.data.recurringSource is string);
       }
 
+      match /creditCards/{cardId} {
+        allow read, update, delete: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null && request.auth.uid == userId
+          && request.resource.data.keys().hasAll(['id','name','limit','closingDay','dueDay'])
+          && request.resource.data.id is string
+          && request.resource.data.id.size() > 0
+          && request.resource.data.id.size() <= 40
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 80
+          && (!request.resource.data.keys().hasAny(['bank'])
+              || request.resource.data.bank is string)
+          && (!request.resource.data.keys().hasAny(['brand'])
+              || request.resource.data.brand is string)
+          && request.resource.data.limit is number
+          && request.resource.data.limit > 0
+          && request.resource.data.limit <= 10000000
+          && request.resource.data.closingDay is number
+          && request.resource.data.closingDay > 0
+          && request.resource.data.closingDay <= 31
+          && request.resource.data.dueDay is number
+          && request.resource.data.dueDay > 0
+          && request.resource.data.dueDay <= 31
+          && (!request.resource.data.keys().hasAny(['color'])
+              || request.resource.data.color is string)
+          && (!request.resource.data.keys().hasAny(['active'])
+              || request.resource.data.active is bool)
+          && (!request.resource.data.keys().hasAny(['createdAt'])
+              || request.resource.data.createdAt is number);
+      }
+
+      match /invoices/{invoiceId} {
+        allow read, update, delete: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null && request.auth.uid == userId
+          && request.resource.data.keys().hasAll(['id','cardId','month','closingDate','dueDate'])
+          && request.resource.data.id is string
+          && request.resource.data.id.size() > 0
+          && request.resource.data.id.size() <= 40
+          && request.resource.data.cardId is string
+          && request.resource.data.cardId.size() > 0
+          && request.resource.data.month is string
+          && request.resource.data.month.matches('^\\d{4}-\\d{2}$')
+          && request.resource.data.closingDate is string
+          && request.resource.data.closingDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+          && request.resource.data.dueDate is string
+          && request.resource.data.dueDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+          && (!request.resource.data.keys().hasAny(['paidAmount'])
+              || request.resource.data.paidAmount is number)
+          && (!request.resource.data.keys().hasAny(['paidAt'])
+              || request.resource.data.paidAt is number);
+      }
+
       match /settings/{docId} {
         allow read, write: if request.auth != null && request.auth.uid == userId;
       }
