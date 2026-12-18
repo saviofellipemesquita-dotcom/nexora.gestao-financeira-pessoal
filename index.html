@@ -83,7 +83,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;font-family:Inter,"SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.5;letter-spacing:-.01em}
 .tabular{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
-.app{max-width:720px;margin:0 auto;padding:0 18px calc(108px + var(--safe-b))}
+.app{max-width:720px;margin:0 auto;padding:0 18px calc(100px + var(--safe-b))}
 .icon-svg{width:18px;height:18px;display:inline-block;vertical-align:middle;flex-shrink:0}
 
 /* ===== PRIVACY MODE ===== */
@@ -370,8 +370,10 @@ input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0
 .legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .donut-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .donut-wrap>.chart-legend{flex:1 1 130px!important;min-width:0!important;max-width:100%}
-.donut-wrap .legend-item{width:100%;min-width:0}
-.donut-wrap .legend-item>span:nth-child(2){min-width:0}
+.donut-wrap .legend-item{display:grid;grid-template-columns:9px minmax(0,1fr) auto auto;align-items:center;gap:7px;width:100%;min-width:0;font-size:12px}
+.donut-wrap .legend-category{display:flex;align-items:center;gap:6px;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.donut-wrap .legend-category .category-svg{width:17px;height:17px;flex:0 0 17px}
+.donut-wrap .legend-amount,.donut-wrap .legend-percent{white-space:nowrap}
 .donut-center{font-size:16px;font-weight:800;fill:var(--text)}
 .donut-sub{font-size:10px;fill:var(--muted)}
 .donut-seg{transition:opacity .2s,transform .2s;cursor:pointer;transform-origin:100px 100px}
@@ -624,7 +626,7 @@ input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0
  .app.nav-collapsed .nav-collapse{justify-content:center;font-size:0}
 }
 @media(max-width:380px){
- .app{padding:0 12px calc(88px + var(--safe-b))}
+ .app{padding:0 12px calc(100px + var(--safe-b))}
  .app-header{margin:0 -12px 10px;padding:10px 12px}
  .brand{font-size:17px}
  .card-balance .value{font-size:26px}
@@ -637,6 +639,13 @@ input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0
  .bottom-nav button{font-size:8px;letter-spacing:-.3px}
  .bottom-nav .nav-icon .icon-svg{width:18px;height:18px}
  .bottom-nav button.active .nav-icon{width:30px}
+}
+@media(max-width:767px){
+ .donut-wrap{flex-direction:column;flex-wrap:nowrap;gap:12px}
+ .donut-wrap>#donutChart{width:min(160px,56vw)!important;height:min(160px,56vw)!important;flex:0 0 auto}
+ .donut-wrap>.chart-legend{width:100%;flex:0 0 auto!important;min-width:0!important}
+ .donut-wrap .legend-item{grid-template-columns:9px minmax(0,1fr) auto auto;gap:6px}
+ .chart-panel{padding:16px}
 }
 @media(max-width:767px){
  .app,.tab-section,.home-grid,.home-col,.panel,.cards{min-width:0}
