@@ -31,7 +31,17 @@ service cloud.firestore {
           && (!request.resource.data.keys().hasAny(['recurringDone'])
               || request.resource.data.recurringDone is bool)
           && (!request.resource.data.keys().hasAny(['recurringSource'])
-              || request.resource.data.recurringSource is string);
+              || request.resource.data.recurringSource is string)
+          && (!request.resource.data.keys().hasAny(['paymentMethod'])
+              || request.resource.data.paymentMethod in ['creditCard'])
+          && (!request.resource.data.keys().hasAny(['cardId'])
+              || request.resource.data.cardId is string)
+          && (!request.resource.data.keys().hasAny(['invoiceId'])
+              || request.resource.data.invoiceId is string)
+          && (!request.resource.data.keys().hasAny(['purchaseGroupId'])
+              || request.resource.data.purchaseGroupId is string)
+          && (!request.resource.data.keys().hasAny(['installment'])
+              || request.resource.data.installment is map);
       }
 
       match /creditCards/{cardId} {
@@ -86,8 +96,18 @@ service cloud.firestore {
               || request.resource.data.paidAt is number);
       }
 
-      match /settings/{docId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+      match /settings/config {
+        allow read, write: if request.auth != null && request.auth.uid == userId
+          && (!request.resource.data.keys().hasAny(['budgets'])
+              || request.resource.data.budgets is map)
+          && (!request.resource.data.keys().hasAny(['customCategories'])
+              || request.resource.data.customCategories is list)
+          && (!request.resource.data.keys().hasAny(['goal'])
+              || request.resource.data.goal is number)
+          && (!request.resource.data.keys().hasAny(['darkMode'])
+              || request.resource.data.darkMode is bool)
+          && (!request.resource.data.keys().hasAny(['goals'])
+              || request.resource.data.goals is list);
       }
     }
 
